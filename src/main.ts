@@ -1,6 +1,6 @@
 import './styles.css';
-import { Book, formatBook, Catalog } from './task1-types';
-import { addBook, removeBook, getBook } from './task2-functions';
+import { Book, BookFilter, formatBook, Catalog } from './task1-types';
+import { addBook, removeBook } from './task2-functions';
 import { applyFilters, filterByAuthor, filterByMinYear } from './task3-filters';
 import { createBookFromForm } from './task4-integration';
 
@@ -19,9 +19,24 @@ const yearInput = document.querySelector('#filterYear') as HTMLInputElement;
 const errorMessage = document.querySelector('#errorMessage') as HTMLDivElement;
 
 function renderBooks(books: Book[]) {
-  bookList.innerHTML = books.map(book => 
-    `<div class="book-card">${formatBook(book)}</div>`
-  ).join('');
+  const cards = books.map((book) => {
+    const card = document.createElement('div');
+    card.className = 'book-card';
+    card.textContent = formatBook(book);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Удалить';
+    button.addEventListener('click', () => {
+      initialBooks = removeBook(initialBooks, book.id);
+      renderBooks(books.filter((item) => item.id !== book.id));
+    });
+
+    card.append(' ', button);
+    return card;
+  });
+
+  bookList.replaceChildren(...cards);
 }
 
 // Отрисовать начальные книги
@@ -47,7 +62,7 @@ document.getElementById('bookForm')?.addEventListener('submit', (e) => {
 // Обработчик фильтров
 document.getElementById('applyFilters')?.addEventListener('click', () => {
   // TODO: Применить фильтры, перерисовать
-  const filters = [];
+  const filters: BookFilter[] = [];
   const authorName = autorInput.value.trim();
   const minYearStr = yearInput.value.trim();
   if (authorName) {
